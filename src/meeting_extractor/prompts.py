@@ -26,7 +26,7 @@ Expected format:
   "action_items": [
     {{
       "owner": "Alice",
-      "task": "Update project documentation",
+      "task": "Prepare the budget report",
       "priority": "High",
       "deadline": "Next Monday"
     }}
