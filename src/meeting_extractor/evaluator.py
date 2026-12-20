@@ -50,6 +50,12 @@ def match_action_items(expected_items, actual_items):
 
     return matches
 
+def normalize_value(value):
+    if value is None:
+        return None
+
+    return value.strip().casefold()
+
 def evaluate_case(case):
 
     with open(
@@ -68,26 +74,49 @@ def evaluate_case(case):
         case["expected_items"],
         result.action_items
     )
+
+    for expected, actual in matches:
+        if normalize_value(expected["deadline"]) != normalize_value(actual.deadline):
+            print(f"\nDeadline mismatch for: {expected['task']}")
+            print(f"Expected: {expected['deadline']}")
+            print(f"Actual: {actual.deadline}")
     correct_owners = sum(
         expected["owner"] == actual.owner
         for expected, actual in matches
     )
-
-    total_owners = len(case["expected_items"])
+    
+    total_items = len(case["expected_items"])
 
     owner_accuracy = (
-        correct_owners / total_owners * 100
-        if total_owners > 0
+        correct_owners / total_items * 100
+        if total_items > 0
         else 100.0 if not result.action_items else 0.0
     )
+
+    correct_deadlines = sum(
+        normalize_value(expected["deadline"]) ==
+        normalize_value(actual.deadline)
+        for expected, actual in matches
+    )
+
+    correct_priorities = sum(
+        normalize_value(expected["priority"]) ==
+        normalize_value(actual.priority)
+        for expected, actual in matches
+    )
+
     return {
         "count_match": actual_count == expected_count,
+        
         "correct_owners": correct_owners,
-        "total_owners": total_owners,
-        "owner_accuracy": owner_accuracy
+        "total_owners": total_items,
+        "owner_accuracy": owner_accuracy,
+
+        "correct_deadlines": correct_deadlines,
+        "correct_priorities": correct_priorities,
+
+        "total_items": total_items
     }
-
-
 
 for case in TEST_CASES:
 
@@ -110,5 +139,14 @@ for case in TEST_CASES:
         f"Owner Accuracy: "
         f"{evaluation['owner_accuracy']:.1f}%"
     )
+    print(
+        f"Deadlines: "
+        f"{evaluation['correct_deadlines']}/"
+        f"{evaluation['total_items']} correct"
+    )
 
-    
+    print(
+        f"Priorities: "
+        f"{evaluation['correct_priorities']}/"
+        f"{evaluation['total_items']} correct"
+    )
