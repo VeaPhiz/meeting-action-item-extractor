@@ -1,0 +1,8 @@
+Code	Meaning
+400	Invalid request
+401	Authentication problem
+403	Permission denied
+404	Model or resource unavailable
+429	Rate limit or quota exceeded
+500	Internal server error
+503	Service unavailable
