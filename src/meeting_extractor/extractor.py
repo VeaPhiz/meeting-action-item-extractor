@@ -3,7 +3,6 @@ import json
 
 from pydantic import ValidationError
 from meeting_extractor.schemas import MeetingActionItems
-from google.genai import errors
 
 def extract_action_items(transcript: str):
     """Extract action items from a meeting transcript using Gemini API."""
@@ -29,43 +28,15 @@ def extract_action_items(transcript: str):
         text=transcript
     )
 
-    try:
-        response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=prompt
-        )
-    except errors.APIError as e:
-        print("\n=== GEMINI API ERROR ===")
-        print(f"Source: Gemini API")
-        print(f"Type: {type(e).__name__}")
-        print(f"Code: {e.code}")
-        print(f"Status: {e.status}")
-        print(f"Message: {e.message}")
+    response = client.models.generate_content(
+        model="gemini-3.5-flash-lite",
+        contents=prompt
+    )
 
-        raise
-    try:    
-        data = json.loads(response.text)
-    except json.JSONDecodeError as e:
-        print("\n=== JSON PARSING ERROR ===")
-        print("Source: Gemini Response")
-        print(f"Type: {type(e).__name__}")
-        print("Message: Gemini returned invalid JSON.")
-        print(f"Details: {e.msg}")
-        print(f"Line: {e.lineno}")
-        print(f"Column: {e.colno}")
+    data = json.loads(response.text)
 
-        raise
+    validated_result = MeetingActionItems.model_validate(data)
 
-    try:
-        validated_result = MeetingActionItems.model_validate(data)
-
-    except ValidationError as e:
-        print("\n=== PYDANTIC VALIDATION ERROR ===")
-        print("Source: Gemini Response Schema")
-        print(f"Type: {type(e).__name__}")
-        print("Message: Gemini returned data that does not match our schema.")
-        print(f"Details: {e}")
-
-        raise
     return validated_result
+    
 
