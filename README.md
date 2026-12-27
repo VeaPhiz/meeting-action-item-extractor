@@ -198,6 +198,7 @@ The application depends on an external language model. Its results may vary depe
 Important limitations include:
 
 - Ambiguous task descriptions may lead to incorrect or incomplete extraction.
+- Tasks mentioned without an explicitly assigned owner may be missed. During testing, the extractor failed to identify a task concerning dashboard documentation that was mentioned without anyone being assigned to it.
 - Repeated references to the same task may be interpreted inconsistently.
 - Deadlines expressed in relative terms are preserved as text rather than converted to calendar dates.
 - A valid JSON structure does not guarantee that every extracted action item is factually correct.
